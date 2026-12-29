@@ -1,0 +1,161 @@
+resources:
+  jobs:
+    ETL:
+      name: ETL
+      tasks:
+        - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/01-Setup/01-Setup.ipynb
+            source: WORKSPACE
+
+        - task_key: Ingest_Circuits_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Circuits File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Ingest_Constructors_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Constructor File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Ingest_Results_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Results File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Ingest_Sprint_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Sprints File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Ingest_Drivers_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Drivers File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Ingest_Race_File
+          depends_on:
+            - task_key: Project_Setup
+          notebook_task:
+            notebook_path: ../src/Notebooks/03-Bronze/Ingest Race File.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_Constructors_data
+          depends_on:
+            - task_key: Ingest_Constructors_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Constructors Data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Build_Constructors_Dim
+          depends_on:
+            - task_key: Transform_Constructors_data
+          notebook_task:
+            notebook_path: ../src/Notebooks/05-Gold/Build Constructor Dim.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_Drivers_data
+          depends_on:
+            - task_key: Ingest_Drivers_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Drivers data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Build_Drivers_Data
+          depends_on:
+            - task_key: Transform_Drivers_data
+          notebook_task:
+            notebook_path: ../src/Notebooks/05-Gold/Build Driver Dim.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_Races_Data
+          depends_on:
+            - task_key: Ingest_Race_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Races data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_Results_Data
+          depends_on:
+            - task_key: Ingest_Results_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Results data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_Sprints_Data
+          depends_on:
+            - task_key: Ingest_Sprint_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Sprints data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Build_Results_Data
+          depends_on:
+            - task_key: Transform_Results_Data
+            - task_key: Transform_Sprints_Data
+          notebook_task:
+            notebook_path: ../src/Notebooks/05-Gold/Build Results Fact.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Transform_circuits_data
+          depends_on:
+            - task_key: Ingest_Circuits_File
+          notebook_task:
+            notebook_path: ../src/Notebooks/04-Silver/Transform Circuits data.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+
+        - task_key: Build_Races_Dim
+          depends_on:
+            - task_key: Transform_circuits_data
+            - task_key: Transform_Races_Data
+          notebook_task:
+            notebook_path: ../src/Notebooks/05-Gold/Build Races Dim.ipynb
+            base_parameters:
+              env: ${var.env}
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: env
+          default: ${var.env}
+      performance_target: PERFORMANCE_OPTIMIZED
